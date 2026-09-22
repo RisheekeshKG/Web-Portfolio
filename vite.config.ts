@@ -1,11 +1,45 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import path from 'node:path'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
+import {
+  buildSitemap,
+  buildStructuredData,
+  serializeStructuredData,
+} from './src/lib/structuredData.ts'
+
+/**
+ * Writes the JSON-LD into index.html and emits sitemap.xml, both from
+ * src/data/site.ts, both dated by the build. Nothing to keep in step by hand.
+ */
+function seo(): Plugin {
+  const built = new Date().toISOString().slice(0, 10)
+
+  return {
+    name: 'seo',
+    transformIndexHtml() {
+      return [
+        {
+          tag: 'script',
+          attrs: { type: 'application/ld+json' },
+          children: serializeStructuredData(buildStructuredData(built)),
+          injectTo: 'head',
+        },
+      ]
+    },
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sitemap.xml',
+        source: buildSitemap(built),
+      })
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), seo()],
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),
