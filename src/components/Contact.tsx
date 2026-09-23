@@ -1,12 +1,6 @@
 import { Section } from '@/components/Section'
 import { site } from '@/data/site'
 
-const elsewhere = [
-  { label: 'GitHub', href: site.links.github },
-  { label: 'LinkedIn', href: site.links.linkedin },
-  { label: 'LeetCode', href: site.links.leetcode },
-]
-
 export function Contact() {
   return (
     <Section id="contact" title="Get in touch" meta={site.availability}>
@@ -44,7 +38,7 @@ export function Contact() {
         <div>
           <dt className="font-mono text-micro text-muted">Elsewhere</dt>
           <dd className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1">
-            {elsewhere.map((link) => (
+            {Object.values(site.links).map((link) => (
               <a
                 key={link.label}
                 href={link.href}

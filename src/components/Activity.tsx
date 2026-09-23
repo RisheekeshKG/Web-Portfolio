@@ -106,7 +106,7 @@ export function Activity() {
       <ul className="space-y-10">
         <Platform
           name="LeetCode"
-          href={site.links.leetcode}
+          href={site.links.leetcode.href}
           description="Daily problem solving"
           unit="submissions"
           resultLabel="problems solved"
@@ -118,7 +118,7 @@ export function Activity() {
         />
         <Platform
           name="GitHub"
-          href={site.links.github}
+          href={site.links.github.href}
           description="Commits, reviews and issues"
           unit="contributions"
           resultLabel="contributions"

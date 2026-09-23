@@ -7,10 +7,19 @@ export const site = {
   email: 'risheekeshkg@gmail.com',
   phone: '+91 93847 62478',
   availability: 'Open to new opportunities',
+  /**
+   * Profiles elsewhere. One entry is all a new platform needs: the label and
+   * link appear under Elsewhere in Contact, and the URL becomes a `sameAs` in
+   * the structured data, which is where a search engine looks for the
+   * accounts belonging to a person.
+   */
   links: {
-    github: 'https://github.com/RisheekeshKG',
-    linkedin: 'https://www.linkedin.com/in/risheekeshkg/',
-    leetcode: 'https://leetcode.com/u/RisheekeshKG/',
+    github: { label: 'GitHub', href: 'https://github.com/RisheekeshKG' },
+    linkedin: {
+      label: 'LinkedIn',
+      href: 'https://www.linkedin.com/in/risheekeshkg/',
+    },
+    leetcode: { label: 'LeetCode', href: 'https://leetcode.com/u/RisheekeshKG/' },
   },
 }
 

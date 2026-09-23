@@ -88,7 +88,7 @@ export function buildStructuredData(dateModified: string) {
       credentialCategory: 'certificate',
       recognizedBy: { '@type': 'Organization', name: item.issuer },
     })),
-    sameAs: Object.values(site.links),
+    sameAs: Object.values(site.links).map((link) => link.href),
   }
 
   const website = {
