@@ -13,7 +13,10 @@ import {
  * src/data/site.ts, both dated by the build. Nothing to keep in step by hand.
  */
 function seo(): Plugin {
-  const built = new Date().toISOString().slice(0, 10)
+  // Google's Rich Results Test flags a bare date in dateModified; it wants a
+  // full datetime with a zone. The sitemap's lastmod is fine with the date.
+  const builtAt = new Date().toISOString().replace(/\.\d{3}Z$/, '+00:00')
+  const built = builtAt.slice(0, 10)
 
   return {
     name: 'seo',
@@ -22,7 +25,7 @@ function seo(): Plugin {
         {
           tag: 'script',
           attrs: { type: 'application/ld+json' },
-          children: serializeStructuredData(buildStructuredData(built)),
+          children: serializeStructuredData(buildStructuredData(builtAt)),
           injectTo: 'head',
         },
       ]
