@@ -1,7 +1,7 @@
 import { useRef, useState, type CSSProperties } from 'react'
-import { Points, Result } from '@/components/Section'
+import { Plate } from '@/components/Plate'
+import { Points } from '@/components/Section'
 import { experience, type Role } from '@/data/site'
-import { GUTTER, SHEET } from '@/lib/layout'
 
 const MONTHS = [
   'Jan',
@@ -146,7 +146,7 @@ export function ExperienceTimeline() {
             <span
               key={tick}
               style={{ left: `${left}%` }}
-              className={`absolute top-0 font-mono text-micro text-muted ${
+              className={`absolute top-0 font-mono text-micro text-faint ${
                 index === 0 ? '' : '-translate-x-1/2'
               }`}
             >
@@ -155,7 +155,7 @@ export function ExperienceTimeline() {
           )
         })}
         <span className="absolute top-0 right-0 font-mono text-micro text-ink">
-          Now
+          now
         </span>
       </div>
 
@@ -180,7 +180,7 @@ export function ExperienceTimeline() {
           role="tablist"
           aria-label="Roles"
           aria-orientation="horizontal"
-          className="relative flex flex-col gap-2 pt-3 sm:block sm:h-14 sm:pt-4"
+          className="relative flex flex-col gap-2 pt-3 sm:block sm:h-15 sm:pt-4"
         >
           {segments.map((segment, index) => {
             const isSelected = index === selected
@@ -210,29 +210,18 @@ export function ExperienceTimeline() {
                     '--seg-w': `${segment.width}%`,
                   } as CSSProperties
                 }
-                className={`flex h-10 w-full items-center gap-2.5 rounded-full border px-3 text-left transition-colors sm:absolute sm:top-4 sm:left-(--seg-x) sm:w-(--seg-w) sm:min-w-32 ${
+                className={`flex h-11 w-full items-center gap-3 border px-3.5 text-left transition-colors sm:absolute sm:top-4 sm:left-(--seg-x) sm:w-(--seg-w) sm:min-w-36 ${
                   isSelected
-                    ? 'border-calm/45 bg-calm/12 text-ink'
-                    : 'border-rule bg-panel-2 text-muted hover:border-calm/35 hover:text-ink'
+                    ? 'border-ink bg-ink text-ground'
+                    : 'border-rule text-muted hover:border-muted hover:text-ink'
                 }`}
               >
-                <span
-                  aria-hidden="true"
-                  className={`grid size-6 shrink-0 place-items-center rounded-sm border font-mono text-[0.625rem] ${
-                    isSelected
-                      ? 'border-calm/45 bg-calm/15 text-calm'
-                      : 'border-rule bg-panel text-muted'
-                  }`}
-                >
-                  {segment.role.org.charAt(0)}
-                </span>
-
-                <span className="min-w-0 flex-1 truncate font-mono text-micro">
+                <span className="min-w-0 flex-1 truncate text-small font-semibold wide">
                   {segment.role.short ?? segment.role.org}
                 </span>
 
                 <span
-                  className={`shrink-0 font-mono text-micro text-muted ${
+                  className={`shrink-0 font-mono text-micro ${
                     compact ? 'sm:hidden' : ''
                   }`}
                 >
@@ -257,37 +246,44 @@ export function ExperienceTimeline() {
             tabIndex={0}
             hidden={index !== selected}
           >
-            <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 border-t border-rule pt-6">
-              <div>
-                <h3 className="text-h3 leading-tight tracking-[-0.015em]">
+            <div className="grid gap-x-12 gap-y-10 border-t border-rule pt-8 lg:grid-cols-12">
+              <div className="lg:col-span-6">
+                <h3 className="text-h3 leading-tight font-bold text-balance wide sm:text-h2 sm:leading-[1.05]">
                   {segment.role.title}
                 </h3>
-                <p className="mt-1 font-mono text-micro text-muted">
-                  {segment.period}
+                <p className="mt-2 text-small text-muted">
+                  {segment.role.href ? (
+                    <a href={segment.role.href} target="_blank" rel="noreferrer" className="link">
+                      {segment.role.org}
+                    </a>
+                  ) : (
+                    segment.role.org
+                  )}
+                  , {segment.period}, {segment.duration}
                 </p>
+
+                {segment.role.result && (
+                  <p className="mt-10">
+                    <span className="measure block text-[clamp(4rem,7vw,6.5rem)] leading-[0.8]">
+                      {segment.role.result.value}
+                    </span>
+                    <span className="mt-3 block text-small text-muted">
+                      {segment.role.result.label}
+                    </span>
+                  </p>
+                )}
+
+                <div className="mt-10 border-t border-rule pt-6">
+                  <Points points={segment.role.points} />
+                </div>
               </div>
 
-              {segment.role.href ? (
-                <a
-                  href={segment.role.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-mono text-small text-muted transition-colors hover:text-calm"
-                >
-                  {segment.role.org} <span aria-hidden="true">↗</span>
-                </a>
-              ) : (
-                <p className="font-mono text-small text-calm">
-                  {segment.role.org}
-                </p>
+              {segment.role.plate && (
+                <Plate
+                  scene={segment.role.plate}
+                  className="order-first aspect-[4/3] border border-rule lg:order-none lg:col-span-6"
+                />
               )}
-            </div>
-
-            <div className={`${SHEET} mt-1`}>
-              <Points points={segment.role.points} />
-              <div className={GUTTER}>
-                {segment.role.result && <Result {...segment.role.result} />}
-              </div>
             </div>
           </div>
         ))}

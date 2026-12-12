@@ -1,6 +1,3 @@
-import { useIsDark } from '@/hooks/useIsDark'
-import { ramp, sample } from '@/lib/ramp'
-
 const CELL = 10
 const GAP = 3
 const STEP = CELL + GAP
@@ -25,10 +22,15 @@ const MONTHS = [
 /**
  * Activity is bucketed by quartile rather than scaled linearly: one
  * twenty-commit day would otherwise flatten every ordinary day to the bottom
- * of the scale. Buckets stop short of the ember end of the ramp, so the hero
- * forecast keeps the top of the scale to itself.
+ * of the scale. The buckets are steps of ink over the ground — brightness is
+ * the page's only colour, so the busiest days are simply the whitest.
  */
-const BUCKETS = [0.28, 0.44, 0.6, 0.76]
+const BUCKETS = [28, 48, 72, 100]
+/** An empty day: a faint step of ink, so the grid still reads as a grid. */
+const EMPTY = 11
+
+const shade = (percent: number) =>
+  `color-mix(in srgb, var(--ink) ${percent}%, var(--ground))`
 
 function thresholds(counts: number[]) {
   const sorted = [...counts].sort((a, b) => a - b)
@@ -62,9 +64,6 @@ export function ActivityHeatmap({
   /** Describes the whole figure for screen readers. */
   label: string
 }) {
-  const isDark = useIsDark()
-  const scale = ramp(isDark)
-
   const dates = eachDay(from, to)
   const weeks = Math.ceil(dates.length / ROWS)
   const [q1, q2, q3] = thresholds(Object.values(days))
@@ -109,7 +108,8 @@ export function ActivityHeatmap({
             key={`${month.text}-${month.x}`}
             x={month.x}
             y={10}
-            className="fill-[var(--muted)] font-mono text-[9px]"
+            style={{ fill: 'var(--faint)' }}
+            className="font-mono text-[11px]"
           >
             {month.text}
           </text>
@@ -126,8 +126,7 @@ export function ActivityHeatmap({
               y={y}
               width={CELL}
               height={CELL}
-              rx={2}
-              fill={count ? sample(scale, level(count)) : 'var(--trace)'}
+              style={{ fill: count ? shade(level(count)) : shade(EMPTY) }}
             >
               {count > 0 && (
                 <title>{`${date}: ${count} ${count === 1 ? unit.replace(/s$/, '') : unit}`}</title>
@@ -142,20 +141,13 @@ export function ActivityHeatmap({
 
 /** Shared low-to-high key, so the buckets above are readable as a scale. */
 export function HeatmapLegend() {
-  const isDark = useIsDark()
-  const scale = ramp(isDark)
-
   return (
-    <p className="mt-9 flex items-center gap-2 font-mono text-micro text-muted">
+    <p className="mt-10 flex items-center gap-2 text-small text-muted">
       <span>less</span>
       <span aria-hidden="true" className="flex gap-[3px]">
-        <span className="size-2.5 rounded-xs" style={{ background: 'var(--trace)' }} />
+        <span className="size-2.5" style={{ background: shade(EMPTY) }} />
         {BUCKETS.map((bucket) => (
-          <span
-            key={bucket}
-            className="size-2.5 rounded-xs"
-            style={{ background: sample(scale, bucket) }}
-          />
+          <span key={bucket} className="size-2.5" style={{ background: shade(bucket) }} />
         ))}
       </span>
       <span>more</span>

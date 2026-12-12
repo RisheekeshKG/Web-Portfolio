@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { AnimatePresence } from 'motion/react'
+import { Plate } from '@/components/Plate'
 import { ProjectDialog } from '@/components/ProjectDialog'
-import { ProjectMark } from '@/components/ProjectMark'
 import { Section } from '@/components/Section'
 import { projects, type Project } from '@/data/site'
 
@@ -15,70 +15,81 @@ function GitHubMark() {
 }
 
 /**
- * A card is a scanning surface: the mark, the name, and the one-line claim,
- * nothing that asks to be read. The evidence opens in a dialog.
+ * One name, set large. On a wide screen hovering or focusing a row puts its
+ * plate in the panel beside the list and dims the other names, so the pointer
+ * always rests on one bright line; on a narrow one every row carries its own
+ * plate above the name. Either way the whole row opens the dialog.
  *
  * The heading stays a real heading and the trigger is a button stretched over
- * the whole card, rather than a button wrapping the text — so the outline of
- * the section survives, and the click target is still the entire card.
+ * the row, so the outline of the section survives.
  */
-function ProjectCard({
+function ProjectRow({
   project,
+  active,
+  onPreview,
   onOpen,
   triggerRef,
 }: {
   project: Project
+  active: boolean
+  onPreview: () => void
   onOpen: () => void
   triggerRef: (node: HTMLButtonElement | null) => void
 }) {
   return (
-    <li className="group relative flex items-start gap-3.5 rounded-lg border border-rule bg-panel-2 p-4 transition-colors hover:border-calm/35">
-      <ProjectMark
-        icon={project.icon}
-        accent={project.accent}
-        label={project.title}
-      />
+    <li className="group relative border-b border-rule" onPointerEnter={onPreview}>
+      <Plate scene={project.plate} className="mt-6 aspect-[16/10] border border-rule lg:hidden" />
 
-      <div className="min-w-0 flex-1">
-        <h3 className="text-body leading-snug tracking-[-0.01em]">
+      <div className="flex items-center justify-between gap-6 pt-5 pb-6 lg:py-6">
+        <h3
+          className={`text-[clamp(2rem,4.4vw,4rem)] leading-[0.95] font-extrabold wide transition-colors duration-300 ${
+            active ? '' : 'lg:group-hover/list:text-faint lg:group-has-focus-visible/list:text-faint'
+          }`}
+        >
           {project.title}
         </h3>
-        <p className="mt-1 line-clamp-2 text-small leading-relaxed text-pretty text-muted">
-          {project.subtitle}
-        </p>
+
+        {/* Raised above the stretched trigger so it takes its own click
+            instead of opening the dialog. */}
+        {project.repo && (
+          <a
+            href={project.repo}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`${project.title} source on GitHub`}
+            className={`relative z-10 grid size-10 shrink-0 place-items-center border border-rule text-muted transition hover:border-ink hover:bg-ink hover:text-ground focus-visible:opacity-100 ${
+              active ? 'lg:opacity-100' : 'lg:opacity-0'
+            }`}
+          >
+            <GitHubMark />
+          </a>
+        )}
       </div>
 
-      {/* Sits in the flow rather than over the text, so a long title can never
-          run under it, and above the stretched trigger so it takes its own
-          click instead of opening the dialog. */}
-      {project.repo && (
-        <a
-          href={project.repo}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={`${project.title} source on GitHub`}
-          className="relative z-10 -mt-0.5 -mr-1 grid size-8 shrink-0 place-items-center rounded-sm text-muted transition-colors hover:bg-panel hover:text-ink"
-        >
-          <GitHubMark />
-        </a>
-      )}
+      <p className="-mt-3 max-w-[52ch] pb-6 text-pretty text-muted lg:sr-only">
+        {project.subtitle}
+      </p>
 
       <button
         ref={triggerRef}
         type="button"
         onClick={onOpen}
+        onFocus={onPreview}
         aria-haspopup="dialog"
-        className="absolute inset-0 rounded-lg"
+        className="absolute inset-0 focus-visible:outline-offset-[-1px]"
       >
-        <span className="sr-only">{`${project.title} — read more`}</span>
+        <span className="sr-only">{`${project.title}, read more`}</span>
       </button>
+
     </li>
   )
 }
 
 export function Projects() {
   const [open, setOpen] = useState<number | null>(null)
+  const [active, setActive] = useState(0)
   const triggers = useRef<(HTMLButtonElement | null)[]>([])
+  const current = projects[active]
 
   // Focus goes back where it came from, so closing the dialog does not drop a
   // keyboard reader at the top of the page.
@@ -89,29 +100,40 @@ export function Projects() {
   }
 
   return (
-    <Section id="projects" title="Projects" meta={`${projects.length} selected`}>
+    <Section id="projects" meta={`${projects.length} selected`}>
       <p className="max-w-[58ch] text-pretty text-muted">
         Built end to end, each one solving a problem I actually ran into. Open
         one for what it does and what it is made of.
       </p>
 
-      <ul className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {projects.map((project, index) => (
-          <ProjectCard
-            key={project.title}
-            project={project}
-            onOpen={() => setOpen(index)}
-            triggerRef={(node) => {
-              triggers.current[index] = node
-            }}
-          />
-        ))}
-      </ul>
+      <div className="mt-12 grid gap-x-12 lg:grid-cols-12">
+        <ul className="group/list border-t border-rule lg:col-span-7">
+          {projects.map((project, index) => (
+            <ProjectRow
+              key={project.title}
+              project={project}
+              active={index === active}
+              onPreview={() => setActive(index)}
+              onOpen={() => setOpen(index)}
+              triggerRef={(node) => {
+                triggers.current[index] = node
+              }}
+            />
+          ))}
+        </ul>
+
+        {/* The panel repeats what the rows already say to a screen reader. */}
+        <div aria-hidden="true" className="hidden lg:col-span-5 lg:block">
+          <div className="sticky top-24">
+            <Plate scene={current.plate} className="aspect-[4/3] border border-rule" />
+            <p className="mt-5 text-lead leading-snug text-pretty">{current.subtitle}</p>
+            <p className="mt-3 font-mono text-micro text-muted">{current.tags.join(' / ')}</p>
+          </div>
+        </div>
+      </div>
 
       <AnimatePresence>
-        {open !== null && (
-          <ProjectDialog project={projects[open]} onClose={close} />
-        )}
+        {open !== null && <ProjectDialog project={projects[open]} onClose={close} />}
       </AnimatePresence>
     </Section>
   )

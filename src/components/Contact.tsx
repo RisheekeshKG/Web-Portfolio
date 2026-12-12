@@ -1,50 +1,54 @@
 import { Section } from '@/components/Section'
 import { site } from '@/data/site'
 
+/**
+ * The one thing on the page that is never enciphered. The address is set as
+ * the largest text after the hero, because it is the only action the page
+ * asks of anyone.
+ */
 export function Contact() {
   return (
-    <Section id="contact" title="Get in touch" meta={site.availability}>
-      <p className="max-w-[62ch] text-lead leading-[1.6] text-pretty">
+    <Section id="contact" title="Say hello" meta={site.availability}>
+      <p className="max-w-[52ch] text-lead leading-[1.5] text-pretty">
         I am always happy to talk about AI systems, computer vision, or
         interesting engineering problems. Email is the fastest way to reach me.
       </p>
 
-      {/* Sized to fit a 390px viewport without hyphenating the address. */}
+      {/* Sized to fit a 390px viewport on one line. */}
       <a
         href={`mailto:${site.email}`}
-        className="mt-10 inline-block text-h3 underline decoration-rule underline-offset-[0.4em] transition-colors hover:text-calm hover:decoration-calm sm:text-h2"
+        className="group mt-12 block w-fit max-w-full text-[clamp(1.125rem,5.4vw,5rem)] leading-none font-extrabold wide"
       >
-        {site.email}
+        <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-2 transition-[background-size] duration-500 ease-out group-hover:bg-[length:100%_2px] group-focus-visible:bg-[length:100%_2px]">
+          {site.email}
+        </span>
       </a>
 
-      <dl className="mt-10 grid gap-x-10 gap-y-6 border-t border-rule pt-6 sm:grid-cols-3">
+      <dl className="mt-16 grid gap-x-12 gap-y-6 border-t border-rule pt-8 sm:grid-cols-3">
         <div>
-          <dt className="font-mono text-micro text-muted">Phone</dt>
+          <dt className="text-small text-muted">Phone</dt>
           <dd className="mt-1.5">
-            <a
-              href={`tel:${site.phone.replace(/\s/g, '')}`}
-              className="font-mono text-small transition-colors hover:text-calm"
-            >
+            <a href={`tel:${site.phone.replace(/\s/g, '')}`} className="link">
               {site.phone}
             </a>
           </dd>
         </div>
 
         <div>
-          <dt className="font-mono text-micro text-muted">Based in</dt>
-          <dd className="mt-1.5 font-mono text-small">{site.location}</dd>
+          <dt className="text-small text-muted">Based in</dt>
+          <dd className="mt-1.5">{site.location}</dd>
         </div>
 
         <div>
-          <dt className="font-mono text-micro text-muted">Elsewhere</dt>
-          <dd className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1">
+          <dt className="text-small text-muted">Elsewhere</dt>
+          <dd className="mt-1.5 flex flex-wrap gap-x-6 gap-y-1">
             {Object.values(site.links).map((link) => (
               <a
                 key={link.label}
                 href={link.href}
                 target="_blank"
                 rel="noreferrer"
-                className="font-mono text-small underline decoration-rule underline-offset-4 transition-colors hover:text-calm hover:decoration-calm"
+                className="link"
               >
                 {link.label}
               </a>

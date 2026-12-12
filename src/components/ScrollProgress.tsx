@@ -1,6 +1,6 @@
 import { motion, useScroll, useSpring } from 'motion/react'
 
-/** Thin progress bar pinned under the header, tracking scroll through the page. */
+/** A hairline of ink pinned to the top edge, tracking scroll through the page. */
 export function ScrollProgress() {
   const { scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, {
@@ -12,7 +12,7 @@ export function ScrollProgress() {
   return (
     <motion.div
       aria-hidden="true"
-      className="fixed inset-x-0 top-0 z-50 h-px origin-left bg-calm"
+      className="fixed inset-x-0 top-0 z-50 h-px origin-left bg-ink"
       style={{ scaleX }}
     />
   )

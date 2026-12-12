@@ -1,99 +1,87 @@
-import { ProjectMark } from '@/components/ProjectMark'
+import { Plate } from '@/components/Plate'
 import { Section } from '@/components/Section'
 import { systemProjects, type Role } from '@/data/site'
 
 /**
- * One entry, so it gets a panel rather than a row in a list of one. The
- * headline number sits in its own cell at the end, where a spec sheet puts
- * the figure that justifies the page.
+ * One entry, so it gets the whole width rather than a row in a list of one:
+ * the rover and what its camera sees side by side on one ruled panel, then
+ * the account under the rover and the number the camera's model produced
+ * under the camera.
  */
-function SystemPanel({ role }: { role: Role }) {
+function RoverEntry({ role }: { role: Role }) {
   return (
-    <article className="overflow-hidden rounded-lg border border-rule bg-panel-2 shadow-elevate">
-      <header className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-rule p-5 sm:p-6">
-        <ProjectMark
-          icon={role.icon}
-          accent={role.accent}
-          label={role.org}
-          size="lg"
-        />
+    <article>
+      {role.plate && (
+        <div className="grid border-t border-l border-rule lg:grid-cols-12">
+          <Plate
+            scene={role.plate}
+            className={`aspect-square border-r border-b border-rule sm:aspect-[4/3] ${
+              role.view ? 'lg:col-span-7' : 'lg:col-span-12 lg:aspect-[21/9]'
+            }`}
+          />
+          {role.view && (
+            <Plate
+              scene={role.view}
+              className="aspect-[4/3] border-r border-b border-rule lg:col-span-5 lg:aspect-auto"
+            />
+          )}
+        </div>
+      )}
 
-        <div className="min-w-0">
-          <h3 className="text-h3 leading-tight tracking-[-0.015em]">
-            {role.org}
-          </h3>
-          <p className="mt-1 font-mono text-small text-calm">{role.title}</p>
+      <div className="mt-10 grid gap-x-12 gap-y-10 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <p className="text-small text-muted">
+            {role.href ? (
+              <a href={role.href} target="_blank" rel="noreferrer" className="link">
+                {role.org}
+              </a>
+            ) : (
+              role.org
+            )}
+            , team competition work
+          </p>
+          <h3 className="mt-3 text-h2 leading-[1.05] font-bold wide">{role.title}</h3>
+
+          <div className="mt-8 space-y-4 border-t border-rule pt-6">
+            {role.points.map((point) => (
+              <p key={point} className="max-w-[68ch] leading-relaxed text-pretty text-muted">
+                {point}
+              </p>
+            ))}
+          </div>
         </div>
 
-        {role.href && (
-          <a
-            href={role.href}
-            target="_blank"
-            rel="noreferrer"
-            className="ml-auto shrink-0 rounded-sm border border-rule bg-panel px-3 py-2 font-mono text-micro text-muted transition-colors hover:border-calm hover:text-ink"
-          >
-            {new URL(role.href).hostname.replace(/^www\./, '')}{' '}
-            <span aria-hidden="true">↗</span>
-          </a>
-        )}
-      </header>
-
-      <div className="grid gap-x-10 gap-y-6 p-5 sm:p-6 md:grid-cols-[minmax(0,1fr)_12rem]">
-        <div className="space-y-3">
-          {role.points.map((point) => (
-            <p
-              key={point}
-              className="max-w-[68ch] text-small leading-relaxed text-pretty text-muted"
-            >
-              {point}
-            </p>
-          ))}
-        </div>
-
-        <div className="md:text-right">
+        <div className="lg:col-span-5">
           {role.result && (
             <p>
-              <span className="measure block text-h2 leading-none">
+              <span className="measure block text-[clamp(4.5rem,8vw,8rem)] leading-[0.8]">
                 {role.result.value}
               </span>
-              <span className="mt-2 block font-mono text-micro leading-snug text-muted">
-                {role.result.label}
-              </span>
+              <span className="mt-3 block text-small text-muted">{role.result.label}</span>
             </p>
           )}
 
+          {role.tags && (
+            <ul className="mt-8 flex flex-wrap gap-1.5">
+              {role.tags.map((tag) => (
+                <li key={tag} className="chip">
+                  {tag}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
-
-      {/* The stack gets the full width of the panel rather than the gutter the
-          figure sits in: four chips in a 12rem column left the fourth stranded
-          on a line of its own. */}
-      {role.tags && (
-        <footer className="border-t border-rule px-5 py-4 sm:px-6">
-          <ul className="flex flex-wrap gap-1.5">
-            {role.tags.map((tag) => (
-              <li key={tag} className="chip">
-                {tag}
-              </li>
-            ))}
-          </ul>
-        </footer>
-      )}
     </article>
   )
 }
 
 export function SystemProject() {
   return (
-    <Section id="system" title="System Project" meta="team competition work">
-      <p className="max-w-[58ch] text-pretty text-muted">
-        The perception stack for a competition Mars rover, built with the
-        university team rather than alone.
-      </p>
-
-      <div className="mt-8 space-y-6">
+    <Section id="system" meta="Mars rover, with PSG Team Aurora">
+      <div className="space-y-16">
         {systemProjects.map((role) => (
-          <SystemPanel key={`${role.org}-${role.title}`} role={role} />
+          <RoverEntry key={`${role.org}-${role.title}`} role={role} />
         ))}
       </div>
     </Section>

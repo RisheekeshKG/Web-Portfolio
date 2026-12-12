@@ -1,19 +1,24 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 /**
- * Tracks which section is currently in view so the nav can mark it active.
- * The top margin offsets the sticky header; the bottom one keeps a section
- * from staying active once it has scrolled well past.
+ * How far down the viewport a section's top has to come before it counts as
+ * the one being read: just under the fixed header, past the 80px a jump from
+ * the nav leaves above a section.
+ */
+const READING_LINE = 120
+
+/**
+ * Tracks which section is being read so the nav can mark it: the last one,
+ * in page order, whose top has passed the reading line. Above the first
+ * section, on the hero, nothing is.
  *
- * Visibility is kept in a map rather than read from each callback batch,
- * because the observer only reports sections that *changed* state. When
- * nothing is in view the highlight clears only if we are genuinely above
- * the first section — scrolling back to the hero should un-highlight the
- * nav, but a momentary gap between two sections should not flicker it off.
+ * Worked out from positions on scroll rather than with an
+ * IntersectionObserver: an observer counts a section that only touches its
+ * edge as visible, so jumping to a section from the nav used to mark the one
+ * before it, whose bottom sat exactly on that edge.
  */
 export function useActiveSection(ids: readonly string[]) {
   const [active, setActive] = useState<string | null>(null)
-  const visibility = useRef(new Map<string, boolean>())
 
   useEffect(() => {
     const elements = ids
@@ -22,36 +27,28 @@ export function useActiveSection(ids: readonly string[]) {
 
     if (elements.length === 0) return
 
-    const seen = visibility.current
+    let frame = 0
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          seen.set(entry.target.id, entry.isIntersecting)
-        }
+    function update() {
+      frame = 0
+      let current: string | null = null
+      for (const el of elements) {
+        if (el.getBoundingClientRect().top <= READING_LINE) current = el.id
+      }
+      setActive(current)
+    }
 
-        const visible = elements
-          .filter((el) => seen.get(el.id))
-          .sort(
-            (a, b) =>
-              a.getBoundingClientRect().top - b.getBoundingClientRect().top,
-          )
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
 
-        if (visible.length > 0) {
-          setActive(visible[0].id)
-          return
-        }
-
-        const firstTop = elements[0].getBoundingClientRect().top
-        if (firstTop > 0) setActive(null)
-      },
-      { rootMargin: '-80px 0px -55% 0px', threshold: 0 },
-    )
-
-    elements.forEach((el) => observer.observe(el))
+    update()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
     return () => {
-      observer.disconnect()
-      seen.clear()
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
     }
   }, [ids])
 
