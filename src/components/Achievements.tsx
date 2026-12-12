@@ -1,82 +1,48 @@
+import { Certifications } from '@/components/Certifications'
 import { Section } from '@/components/Section'
-import { certifications, competitions } from '@/data/site'
+import { competitions } from '@/data/site'
+
+/** A podium finish is signal; everything else is a shade quieter. */
+const podium = (rank: string) => /^(first|second|third|winner)/i.test(rank)
 
 /**
- * A placement is the fact worth reading here, so it leads the card in the
- * accent rather than sitting under the event name in grey. Two columns of
- * ruled rows said the same thing in the shape of a CV.
+ * The events, set large, each with its placement as a tag at the end of the
+ * line. A podium finish is inverted, ink on white, so the top of the record
+ * shows at a glance; the rest are outlined and the event name steps down to
+ * grey.
  */
-function Placement({ rank }: { rank: string }) {
-  // A podium finish gets the filled treatment; the rest get the outline, so
-  // the top of the list is findable without reading every card.
-  const podium = /^(first|second|third|winner)/i.test(rank)
-
-  return (
-    <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-1 font-mono text-[0.625rem] tracking-[0.04em] uppercase ${
-        podium
-          ? 'border-calm/45 bg-calm/12 text-calm'
-          : 'border-rule bg-panel text-muted'
-      }`}
-    >
-      {rank}
-    </span>
-  )
-}
-
 export function Achievements() {
   return (
-    <Section
-      id="achievements"
-      title="Awards"
-      meta={`${competitions.length} placements`}
-    >
-      <p className="max-w-[58ch] text-pretty text-muted">
-        Hackathons and robotics competitions, and the certificates picked up
-        along the way.
-      </p>
-
-      <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {competitions.map((item) => (
-          <li
-            key={`${item.title}-${item.event}`}
-            className="flex flex-col rounded-lg border border-rule bg-panel-2 p-4 transition-colors hover:border-calm/35"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <Placement rank={item.title} />
-              <span className="shrink-0 font-mono text-micro text-muted">
-                {item.year}
-              </span>
-            </div>
-
-            <h3 className="mt-3 text-body leading-snug text-pretty">
-              {item.event}
-            </h3>
-          </li>
-        ))}
-      </ul>
-
-      <div className="mt-12">
-        <h3 className="font-mono text-micro tracking-[0.04em] text-muted uppercase">
-          Certifications
-        </h3>
-
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {certifications.map((item) => (
+    <Section id="achievements" meta={`${competitions.length} placements`}>
+      <ul className="border-t border-rule">
+        {competitions.map((item) => {
+          const top = podium(item.title)
+          return (
             <li
-              key={item.name}
-              className="flex flex-col rounded-lg border border-rule bg-panel-2 p-4 transition-colors hover:border-calm/35"
+              key={`${item.title}-${item.event}`}
+              className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-3 border-b border-rule py-5 sm:grid-cols-[4rem_1fr_auto] sm:gap-x-10 sm:py-6"
             >
-              <span className="font-mono text-micro text-calm">
-                {item.issuer}
-              </span>
-              <p className="mt-2 text-small leading-snug text-pretty">
-                {item.name}
+              <p className="font-mono text-micro text-faint">{item.year}</p>
+              <p
+                className={`text-[clamp(1.5rem,3.4vw,3rem)] leading-none font-extrabold text-balance wide max-sm:col-span-2 max-sm:row-start-2 ${
+                  top ? 'text-ink' : 'text-muted'
+                }`}
+              >
+                {item.event}
+              </p>
+              <p
+                className={`justify-self-end px-2 font-mono text-micro leading-6 whitespace-nowrap max-sm:col-start-2 max-sm:row-start-1 ${
+                  top ? 'bg-ink text-ground' : 'border border-rule text-muted'
+                }`}
+              >
+                {item.title}
               </p>
             </li>
-          ))}
-        </ul>
-      </div>
+          )
+        })}
+      </ul>
+
+      <Certifications />
     </Section>
   )
 }

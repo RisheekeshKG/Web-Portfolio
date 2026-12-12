@@ -37,23 +37,18 @@ function Platform({
   window,
 }: PlatformProps) {
   return (
-    <li className={`${SHEET} border-t border-rule pt-6`}>
+    <li className={`${SHEET} border-t border-rule pt-8`}>
       <div className="min-w-0">
-        <h3 className="text-h3 leading-tight tracking-[-0.015em]">
-          <a
-            href={href}
-            target="_blank"
-            rel="noreferrer"
-            className="transition-colors hover:text-calm"
-          >
+        <h3 className="text-h3 leading-tight font-bold wide">
+          <a href={href} target="_blank" rel="noreferrer" className="transition-colors hover:text-muted">
             {name}
           </a>
         </h3>
-        <p className="mt-1 font-mono text-small text-calm">{description}</p>
+        <p className="mt-1 text-small text-muted">{description}</p>
 
         {/* The empty grid renders immediately and fills in when the data
             lands, so the section never jumps. */}
-        <div className="mt-5">
+        <div className="mt-6">
           <ActivityHeatmap
             days={panel?.days ?? {}}
             from={from}
@@ -68,14 +63,9 @@ function Platform({
         </div>
 
         {!loading && !panel && (
-          <p className="mt-3 font-mono text-micro text-muted">
+          <p className="mt-3 text-small text-muted">
             Calendar unavailable right now —{' '}
-            <a
-              href={href}
-              target="_blank"
-              rel="noreferrer"
-              className="underline decoration-rule underline-offset-4 transition-colors hover:text-ink hover:decoration-calm"
-            >
+            <a href={href} target="_blank" rel="noreferrer" className="link">
               see the profile
             </a>
             .
@@ -86,10 +76,8 @@ function Platform({
       <div className={GUTTER}>
         {panel && (
           <>
-            <p className="font-mono text-micro text-muted">
-              {panel.activeDays} active days
-            </p>
             <Result value={String(panel.total)} label={resultLabel} />
+            <p className="text-small text-faint md:mt-3">{panel.activeDays} active days</p>
           </>
         )}
       </div>
@@ -102,8 +90,8 @@ export function Activity() {
   const window = `${monthYear(from)} — ${monthYear(to)}`
 
   return (
-    <Section id="activity" title="Activity" meta={window}>
-      <ul className="space-y-10">
+    <Section id="activity" meta={window}>
+      <ul className="space-y-14">
         <Platform
           name="LeetCode"
           href={site.links.leetcode.href}

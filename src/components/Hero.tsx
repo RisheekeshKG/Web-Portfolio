@@ -1,74 +1,65 @@
-import { ForecastReadout } from '@/components/ForecastReadout'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { SignalField } from '@/components/SignalField'
 import { site } from '@/data/site'
 import { CONTAINER } from '@/lib/layout'
 
+function clock(timeZone: string) {
+  return new Date().toLocaleTimeString('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone,
+  })
+}
+
+/** Local time where I am, so a visitor knows whether a reply is hours away. */
+function useLocalTime(timeZone: string) {
+  const [time, setTime] = useState(() => clock(timeZone))
+
+  useEffect(() => {
+    const timer = setInterval(() => setTime(clock(timeZone)), 15_000)
+    return () => clearInterval(timer)
+  }, [timeZone])
+
+  return time
+}
+
 /**
- * The page's single orchestrated moment: the copy settles in on a short
- * stagger while the readout resolves out of noise. Nothing below the fold
- * animates on its own.
+ * The first screen is one thing: the name, sampled out of noise. No pitch, no
+ * credentials; the page below does the explaining. Along the bottom runs the
+ * sampler's clock, where it was drawn, and a way down.
  */
 export function Hero() {
+  const step = useRef<HTMLSpanElement>(null)
+  const status = useRef<HTMLSpanElement>(null)
+  const time = useLocalTime('Asia/Kolkata')
+
+  // Written straight to the DOM so sixty updates a second do not re-render.
+  const onStep = useCallback((t: number) => {
+    if (step.current) step.current.textContent = String(t).padStart(4, '0')
+    if (status.current) status.current.textContent = t > 0 ? 'denoising' : 'signal recovered'
+  }, [])
+
   return (
-    <section id="top" className="w-full">
-      <div className={`${CONTAINER} py-12 sm:py-16 lg:py-20`}>
-        <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
-          <div>
-            <p
-              className="settle-in flex items-center gap-2.5 font-mono text-micro text-muted"
-              style={{ animationDelay: '0ms' }}
-            >
-              <span aria-hidden="true" className="size-1.5 rounded-full bg-calm" />
-              {site.availability}
-            </p>
+    <section id="top" className="flex min-h-svh w-full flex-col">
+      <h1 className="sr-only">
+        {site.name}, {site.role}
+      </h1>
 
-            <h1
-              className="settle-in mt-6 text-display leading-[0.94] font-semibold tracking-[-0.025em]"
-              style={{ animationDelay: '60ms' }}
-            >
-              {site.name}
-            </h1>
+      <div className={`${CONTAINER} flex flex-1 flex-col pt-16 pb-5 sm:pb-7`}>
+        <SignalField onStep={onStep} className="min-h-0 flex-1" />
 
-            <p
-              className="settle-in mt-5 flex flex-wrap gap-x-8 gap-y-1 font-mono text-micro text-muted"
-              style={{ animationDelay: '120ms' }}
-            >
-              <span>{site.role}</span>
-              <span>{site.location}</span>
-            </p>
-
-            <p
-              className="settle-in mt-8 max-w-[54ch] text-lead leading-[1.55] text-pretty"
-              style={{ animationDelay: '180ms' }}
-            >
-              {site.tagline}
-            </p>
-
-            <div
-              className="settle-in mt-9 flex flex-wrap items-center gap-x-8 gap-y-4"
-              style={{ animationDelay: '240ms' }}
-            >
-              <a
-                href="#projects"
-                className="rounded-sm bg-calm px-4 py-2 font-mono text-small font-medium text-ground transition-colors hover:bg-signal"
-              >
-                See the work
-              </a>
-              <a
-                href={`mailto:${site.email}`}
-                className="font-mono text-small text-muted underline decoration-rule underline-offset-4 transition-colors hover:text-ink hover:decoration-calm"
-              >
-                {site.email}
-              </a>
-            </div>
-          </div>
-
-          <div className="settle-in" style={{ animationDelay: '300ms' }}>
-            <ForecastReadout />
-            <p className="mt-3 max-w-[42ch] font-mono text-micro leading-relaxed text-muted">
-              Forecast PM2.5 field from my ConvLSTM2D model, running out to its
-              16-hour horizon.
-            </p>
-          </div>
+        <div className="mt-4 flex items-baseline justify-between gap-x-6 font-mono text-micro whitespace-nowrap text-faint sm:grid sm:grid-cols-3">
+          <p aria-hidden="true">
+            t=<span ref={step}>1000</span> <span ref={status}>denoising</span>
+          </p>
+          <p className="hidden text-center sm:block">
+            <span aria-hidden="true">11.02°N 76.96°E </span>
+            <span className="sr-only">Local time in {site.location}: </span>
+            {time}
+          </p>
+          <a href="#about" className="justify-self-end transition-colors hover:text-ink">
+            scroll <span aria-hidden="true">↓</span>
+          </a>
         </div>
       </div>
     </section>

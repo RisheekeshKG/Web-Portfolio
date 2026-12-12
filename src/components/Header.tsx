@@ -1,29 +1,24 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { SectionMenu } from '@/components/SectionMenu'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { useActiveSection } from '@/hooks/useActiveSection'
 import { navSections, sectionIds, sections, site } from '@/data/site'
-
-const easeOutExpo = [0.16, 1, 0.3, 1] as const
+import { CONTAINER } from '@/lib/layout'
 
 /**
- * A floating island rather than a bar across the top. At rest it carries the
- * name and the primary sections; once the page has moved it sheds both and
- * keeps only the section you are in, closing the gap around what it dropped.
- * The full list stays one click away in the menu, so collapsing the bar costs
- * no reach.
+ * A plain bar: the name, three links (Home and the primary sections), and the
+ * controls. Everything else lives behind the index button, so the bar stays
+ * quiet. Once the page has moved it gains a ground and a rule so it reads over
+ * the content; at the top it sits on the hero with nothing behind it. Below
+ * `md` the links give way to the section you are in.
  */
 export function Header() {
   const active = useActiveSection(sectionIds)
   const [scrolled, setScrolled] = useState(false)
-  const reducedMotion = useReducedMotion()
 
   useEffect(() => {
-    // Past the fold of the hero, where the name is still on screen in display
-    // size and the island repeating it adds nothing.
     function onScroll() {
-      setScrolled(window.scrollY > 120)
+      setScrolled(window.scrollY > 24)
     }
 
     onScroll()
@@ -31,94 +26,63 @@ export function Header() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const morph = reducedMotion
-    ? { duration: 0 }
-    : { duration: 0.45, ease: easeOutExpo }
+  const here = sections.find((section) => section.id === active)
+  // Home is the hero, which is not a tracked section: it is current whenever
+  // no section is.
+  const links = [
+    { href: '#top', label: 'Home', current: active === null },
+    ...navSections.map((section) => ({
+      href: `#${section.id}`,
+      label: section.label,
+      current: active === section.id,
+    })),
+  ]
 
   return (
-    <header className="pointer-events-none sticky top-0 z-40 px-4 pt-3 sm:pt-4">
-      <motion.div
-        layout
-        transition={morph}
-        className="pointer-events-auto mx-auto flex w-fit max-w-full items-center gap-1.5 rounded-full border border-rule bg-panel/80 p-1.5 shadow-elevate backdrop-blur-md"
-      >
-        <AnimatePresence initial={false} mode="popLayout">
-          {!scrolled && (
-            <motion.a
-              key="brand"
-              layout
-              href="#top"
-              initial={{ opacity: 0, width: 0 }}
-              animate={{ opacity: 1, width: 'auto' }}
-              exit={{ opacity: 0, width: 0 }}
-              transition={morph}
-              className="overflow-hidden rounded-full px-3 py-1 font-mono text-micro whitespace-nowrap transition-colors hover:text-calm"
-            >
-              {site.name}
-            </motion.a>
-          )}
-        </AnimatePresence>
+    <header
+      className={`fixed inset-x-0 top-0 z-40 border-b transition-colors duration-300 ${
+        scrolled
+          ? 'border-rule bg-ground/85 backdrop-blur-md'
+          : 'border-transparent bg-transparent'
+      }`}
+    >
+      <div className={`${CONTAINER} flex h-14 items-center gap-6`}>
+        <a href="#top" className="text-small font-semibold tracking-[-0.01em] wide">
+          {site.name}
+        </a>
 
-        <AnimatePresence initial={false} mode="popLayout">
-          {!scrolled && (
-            <motion.nav
-              key="nav"
-              layout
-              aria-label="Sections"
-              initial={{ opacity: 0, width: 0 }}
-              animate={{ opacity: 1, width: 'auto' }}
-              exit={{ opacity: 0, width: 0 }}
-              transition={morph}
-              className="hidden overflow-hidden lg:block"
-            >
-              <ul className="flex items-center gap-0.5">
-                {navSections.map((section) => {
-                  const isActive = active === section.id
-                  return (
-                    <li key={section.id}>
-                      <a
-                        href={`#${section.id}`}
-                        aria-current={isActive ? 'true' : undefined}
-                        className={`block rounded-full px-3 py-1.5 font-mono text-micro whitespace-nowrap transition-colors ${
-                          isActive
-                            ? 'bg-panel-2 text-calm'
-                            : 'text-muted hover:bg-panel-2 hover:text-ink'
-                        }`}
-                      >
-                        {section.label}
-                      </a>
-                    </li>
-                  )
-                })}
-              </ul>
-            </motion.nav>
-          )}
-        </AnimatePresence>
+        <nav aria-label="Main" className="ml-auto hidden md:block">
+          <ul className="flex items-center gap-8">
+            {links.map((link) => (
+              <li key={link.href}>
+                <a
+                  href={link.href}
+                  aria-current={link.current ? 'true' : undefined}
+                  className={`text-small transition-colors ${
+                    link.current ? 'text-ink' : 'text-muted hover:text-ink'
+                  }`}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-        {/* What the island keeps once the page has moved: not the whole map,
-            just where you are. Everything else is behind the menu button. */}
-        <AnimatePresence initial={false} mode="popLayout">
-          {scrolled && active && (
-            <motion.span
-              key="here"
-              layout
-              initial={{ opacity: 0, width: 0 }}
-              animate={{ opacity: 1, width: 'auto' }}
-              exit={{ opacity: 0, width: 0 }}
-              transition={morph}
-              className="overflow-hidden rounded-full px-3 py-1 font-mono text-micro whitespace-nowrap text-calm"
-            >
-              {sections.find((section) => section.id === active)?.label}
-            </motion.span>
-          )}
-        </AnimatePresence>
+        <p
+          aria-hidden="true"
+          className={`ml-auto truncate font-mono text-micro text-muted transition-opacity md:hidden ${
+            scrolled && here ? 'opacity-100' : 'opacity-0'
+          }`}
+        >
+          {here?.label}
+        </p>
 
-        <motion.div layout transition={morph} className="flex items-center gap-1.5">
+        <div className="-mr-2 flex shrink-0 items-center md:ml-2">
           <ThemeToggle />
-
           <SectionMenu active={active} />
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
     </header>
   )
 }

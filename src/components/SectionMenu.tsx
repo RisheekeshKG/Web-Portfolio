@@ -5,9 +5,9 @@ import { sections } from '@/data/site'
 const easeOutExpo = [0.16, 1, 0.3, 1] as const
 
 /**
- * Every section, one click from the island. A panel hung under the button
- * rather than a sheet over the page: this is a list of nine links, and taking
- * the whole screen to show it costs the reader their place for no reason.
+ * Every section, one click from the bar. A panel hung under the button rather
+ * than a sheet over the page: it is a list of nine links, and taking the whole
+ * screen to show it costs the reader their place for no reason.
  */
 export function SectionMenu({ active }: { active: string | null }) {
   const [open, setOpen] = useState(false)
@@ -27,8 +27,8 @@ export function SectionMenu({ active }: { active: string | null }) {
       if (event.key === 'Escape') close(true)
     }
 
-    // Anything outside the island's menu dismisses it, including a click on
-    // the page behind — the panel is not modal and should not behave as if.
+    // Anything outside the menu dismisses it, including a click on the page
+    // behind — the panel is not modal and should not behave as if.
     function onPointerDown(event: PointerEvent) {
       if (!wrap.current?.contains(event.target as Node)) close(false)
     }
@@ -51,8 +51,8 @@ export function SectionMenu({ active }: { active: string | null }) {
         aria-expanded={open}
         aria-controls="section-menu"
         aria-haspopup="true"
-        className={`grid size-9 place-items-center rounded-full transition-colors ${
-          open ? 'bg-panel-2 text-ink' : 'text-muted hover:bg-panel-2 hover:text-ink'
+        className={`grid size-10 place-items-center transition-colors ${
+          open ? 'text-ink' : 'text-muted hover:text-ink'
         }`}
       >
         <svg
@@ -60,11 +60,13 @@ export function SectionMenu({ active }: { active: string | null }) {
           fill="none"
           stroke="currentColor"
           strokeWidth="1.5"
-          strokeLinecap="round"
           aria-hidden="true"
           className="size-4"
         >
-          <path d="M4 8h16M4 16h16" />
+          <path
+            d={open ? 'M6 6l12 12M18 6L6 18' : 'M4 8h16M4 16h16'}
+            className="transition-[d] duration-300"
+          />
         </svg>
       </button>
 
@@ -73,18 +75,11 @@ export function SectionMenu({ active }: { active: string | null }) {
           <motion.nav
             id="section-menu"
             aria-label="All sections"
-            initial={
-              reducedMotion
-                ? { opacity: 0 }
-                : { opacity: 0, y: -6, scale: 0.96 }
-            }
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={
-              reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }
-            }
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
             transition={{ duration: 0.22, ease: easeOutExpo }}
-            style={{ transformOrigin: 'top right' }}
-            className="absolute top-full right-0 z-50 mt-2 w-52 rounded-lg border border-rule bg-panel-2 p-1.5 shadow-elevate"
+            className="absolute top-full right-0 z-50 mt-2 w-60 border border-rule bg-ground py-2"
           >
             <ul>
               {sections.map((section) => {
@@ -95,13 +90,18 @@ export function SectionMenu({ active }: { active: string | null }) {
                       href={`#${section.id}`}
                       onClick={() => setOpen(false)}
                       aria-current={isActive ? 'true' : undefined}
-                      className={`block rounded-sm px-3 py-2 font-mono text-micro transition-colors ${
+                      className={`flex items-baseline justify-between gap-4 px-4 py-2 text-small transition-colors ${
                         isActive
-                          ? 'bg-panel text-calm'
+                          ? 'bg-ink text-ground'
                           : 'text-muted hover:bg-panel hover:text-ink'
                       }`}
                     >
                       {section.label}
+                      {isActive && (
+                        <span aria-hidden="true" className="font-mono text-micro">
+                          here
+                        </span>
+                      )}
                     </a>
                   </li>
                 )
